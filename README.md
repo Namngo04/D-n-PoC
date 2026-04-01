@@ -1,73 +1,93 @@
-🚀 SwiftScale Flash Sale - Hệ thống E-commerce Chịu Tải Cao (Microservices)
-📌 Tổng quan dự án
+🚀 SwiftScale Flash Sale - Fullstack Microservices System
+Hệ thống Thương mại điện tử Chịu tải cao & Xử lý thời gian thực
 
-SwiftScale là một hệ thống thương mại điện tử chuyên biệt cho các sự kiện Flash Sale, được thiết kế để xử lý hàng ngàn yêu cầu đặt hàng đồng thời trong một giây. Dự án tập trung vào việc giải quyết hai bài toán khó nhất trong Flash Sale: Chống bán quá số lượng (Overselling) và Giảm độ trễ hệ thống (Low Latency).
+SwiftScale là giải pháp thương mại điện tử toàn diện được thiết kế để xử lý kịch bản Flash Sale, nơi hệ thống phải đối mặt với hàng chục ngàn yêu cầu đặt hàng đồng thời. Dự án kết hợp sức mạnh của kiến trúc Microservices backend và giao diện React hiện đại.
 
 🏗️ Kiến trúc Hệ thống (Architecture)
 
-Dự án được xây dựng theo kiến trúc Microservices với các thành phần:
+Hệ thống được chia thành các thành phần độc lập, giao tiếp qua REST API và Message Broker:
 
-API Gateway (Spring Cloud Gateway): Cổng vào duy nhất, chịu trách nhiệm định tuyến (Routing) và bảo vệ hệ thống.
+SwiftScale UI (React + Vite): Giao diện người dùng mượt mà, phản hồi thời gian thực.
 
-Service Registry (Netflix Eureka): Quản lý danh bạ và cho phép các service tự động tìm thấy nhau.
+API Gateway (Spring Cloud Gateway): Định tuyến thông minh và bảo mật hệ thống.
 
-Product Service (MongoDB): Quản lý thông tin sản phẩm linh hoạt với NoSQL, hỗ trợ tốc độ đọc cao.
+Service Registry (Eureka): Quản lý trạng thái và danh bạ dịch vụ.
 
-Inventory Service (PostgreSQL): Quản lý tồn kho thực tế, đảm bảo tính toàn vẹn dữ liệu.
+Product Service (MongoDB): Quản lý 60+ sản phẩm với thông số kỹ thuật chi tiết.
 
-Order Service (PostgreSQL + Redis + Kafka): Trái tim của hệ thống, xử lý luồng đặt hàng tốc độ cao.
+Inventory Service (PostgreSQL): Quản lý kho hàng, cập nhật dữ liệu từ Kafka.
+
+Order Service (PostgreSQL + Redis + Kafka): Xử lý đặt hàng thần tốc (Trái tim hệ thống).
 
 🛠️ Công nghệ sử dụng (Tech Stack)
+Thành phần	Công nghệ
+Frontend	React 18, Vite, Tailwind CSS, Lucide Icons, Axios
+Backend	Java 21, Spring Boot 3.2.4, Spring Data JPA/MongoDB
+Microservices	Spring Cloud (Gateway, Eureka, OpenFeign)
+Caching	Redis + Lua Script (Atomic Operations)
+Messaging	Apache Kafka (Asynchronous Processing)
+Database	PostgreSQL 15, MongoDB 6.0
+DevOps	Docker, Docker Compose
+🔥 Các tính năng nổi bật & Cải tiến mới
+1. 🛡️ Cơ chế Chống Overselling (Tối ưu nhất thực tế)
 
-Backend: Java 21, Spring Boot 3.2.4
+Thay vì sử dụng Lock trong Database gây chậm hệ thống, SwiftScale sử dụng Lua Script chạy trực tiếp trên Redis.
 
-Microservices: Spring Cloud (Gateway, Eureka, OpenFeign)
+Tính nguyên tử (Atomicity): Kiểm tra tồn kho và trừ hàng được thực hiện trong 1 bước duy nhất trên RAM.
 
-Caching & Concurrency: Redis, Lua Script
+Tốc độ: Xử lý hàng ngàn giao dịch/giây với độ trễ < 2ms.
 
-Message Broker: Apache Kafka (Xử lý bất đồng bộ)
+Chính xác: Đảm bảo không bao giờ bán quá số lượng thực tế dù có hàng nghìn người cùng bấm "Mua" một lúc.
 
-Database: PostgreSQL (Dữ liệu quan hệ), MongoDB (Dữ liệu document)
+2. 🎨 Giao diện Người dùng Hiện đại (SwiftScale UI)
 
-Infrastructure: Docker, Docker Compose
+Real-time Countdown: Bộ đếm ngược Flash Sale thời gian thực chính xác đến từng giây.
 
-🔥 Các tính năng nổi bật đã hoàn thiện
-1. Chống Overselling với Redis + Lua Script
+Product Specs: Hiển thị thông số kỹ thuật chi tiết dưới dạng bảng chuyên nghiệp.
 
-Hệ thống không trừ kho trực tiếp trong Database truyền thống. Khi khách hàng nhấn "Mua", một đoạn mã Lua Script sẽ chạy nguyên tử (Atomic) trên Redis để kiểm tra và trừ kho trong chưa đầy 1ms. Điều này đảm bảo tuyệt đối không bao giờ xảy ra tình trạng kho bằng 0 mà vẫn có người mua được.
+Order Tracking: Trang lịch sử đơn hàng và chi tiết đơn hàng trực quan.
 
-2. Xử lý bất đồng bộ với Kafka
+UX/UI: Tích hợp Toast notification, Loading spinners và Responsive design (Mobile friendly).
 
-Để giảm tải cho Database chính, sau khi trừ kho thành công trên RAM (Redis), hệ thống sẽ gửi một Event vào Kafka. Inventory Service sẽ đóng vai trò là Consumer để nhặt tin nhắn và cập nhật số liệu vào PostgreSQL một cách ổn định, tránh gây sốc nhiệt cho database khi tải cao.
+3. ⚡ Xử lý Bất đồng bộ với Kafka
 
-3. Tự động hóa nạp Cache (Cache Warming)
+Luồng đặt hàng được tách rời:
+Client ➔ Redis (Trừ kho) ➔ Kafka (Bắn Event) ➔ Inventory Service (Ghi DB sau).
+Giúp hệ thống phản hồi kết quả cho khách hàng ngay lập tức mà không cần đợi Database SQL (vốn rất chậm) ghi dữ liệu.
 
-Sử dụng Scheduled Task kết hợp với OpenFeign để tạo ra một "con Bot" thông minh. Bot này định kỳ quét các sản phẩm đang ở trạng thái ACTIVE từ MongoDB và tự động nạp số lượng tồn kho lên Redis trước khi giờ Flash Sale bắt đầu.
+4. 🗂️ Database per Service & Data Seeding
 
-4. Database per Service
+Tuân thủ nguyên tắc độc lập dữ liệu giữa các dịch vụ.
 
-Mỗi Microservice sở hữu một Database riêng biệt (inventory_db, order_db, flashsale_products), tuân thủ nghiêm ngặt nguyên tắc độc lập và dễ dàng mở rộng (Scaling) của kiến trúc Microservices.
+Cải tiến: Bộ script init-mongo.js và init.sql được thiết kế lại để nạp tự động 60+ sản phẩm chất lượng cao với hình ảnh thực tế và tồn kho đồng bộ.
 
-🚦 Luồng xử lý dữ liệu (Data Flow)
+🚦 Luồng xử lý (Data Flow)
 
-Client ➔ API Gateway ➔ Order Service (Trừ kho Redis & Bắn Kafka) ➔ Inventory Service (Nhận Kafka & Ghi DB)
+Người dùng thao tác trên UI ➔ Gửi yêu cầu qua Gateway (8080).
 
-🚀 Hướng dẫn khởi động
+Order Service thực thi Lua Script trên Redis để giữ chỗ hàng hóa.
 
-Hạ tầng:
+Nếu thành công, Kafka nhận tin nhắn ➔ Inventory Service cập nhật Postgres vĩnh viễn.
 
-code
-Bash
-download
-content_copy
-expand_less
-docker-compose up -d
+Người dùng nhận thông báo "Thành công" trên UI chỉ sau vài mili giây.
 
-Khởi tạo Database:
-Chạy file init.sql trong thư mục init-db để tạo cấu trúc bảng và database mẫu.
+🚀 Hướng dẫn khởi động nhanh
+1. Hạ tầng (Docker)
 
-Chạy các Service theo thứ tự:
-Eureka Server ➔ API Gateway ➔ Product Service ➔ Inventory Service ➔ Order Service.
+   docker-compose up -d
+2. Khởi tạo dữ liệu
 
-Dự án đang trong quá trình hoàn thiện các module Security (JWT) và Stress Testing.
+Dùng IntelliJ Database Tool chạy init.sql cho Postgres.
 
+Dùng MongoDB Console chạy init-mongo.js để nạp sản phẩm mẫu.
+
+3. Chạy Backend (Theo thứ tự)
+
+Eureka Server (8761) ➔ API Gateway (8080) ➔ Product/Inventory/Order Services.
+
+4. Chạy Frontend
+      cd flashsale-ui
+   npm install
+   npm run dev
+
+⭐ SwiftScale - Không chỉ là một dự án, đó là giải pháp cho bài toán quy mô lớn!

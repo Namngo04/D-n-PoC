@@ -4,19 +4,19 @@ server:
 spring:
   application:
     name: product-service
+
   data:
     mongodb:
-            uri: mongodb://localhost:27017/flashsale_products
-            auto-index-creation: true
+      uri: ${MONGODB_URI}/flashsale_products
+      auto-index-creation: false # Chống sập app khi khởi động lại
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Ho_Chi_Minh
 
 eureka:
   instance:
-        prefer-ip-address: true
+    prefer-ip-address: true
   client:
     service-url:
-           defaultZone: http://localhost:8761/eureka/
-
-
-logging:
-  level:
-    org.springframework.data.mongodb.core.MongoTemplate: DEBUG
+      defaultZone: http://localhost:8761/eureka/

@@ -1,15 +1,12 @@
 package com.swirfcase.productservice.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Document(collection = "products")
 @Data
@@ -20,18 +17,19 @@ public class Product {
     @Id
     private String id;
 
-    @Indexed(unique = true) // Đảm bảo không bao giờ trùng mã SKU trong Database
+    @Indexed // Chỉ để đánh dấu trường này có đánh chỉ mục
     private String skuCode;
 
     private String name;
+    private String category;
+    private String brand;
     private String description;
     private String imageUrl;
-
     private BigDecimal originalPrice;
     private BigDecimal flashSalePrice;
-
-    private String status; // DRAFT, ACTIVE, ENDED
-
+    private String status;        // ACTIVE, DRAFT, ENDED
+    private Map<String, String> specifications;
     private LocalDateTime flashSaleStartTime;
     private LocalDateTime flashSaleEndTime;
+    private Long soldCount = 0L;
 }

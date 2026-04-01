@@ -4,15 +4,32 @@ server:
 spring:
   application:
     name: api-gateway
+
+  webflux:
+    session:
+      cookie:
+        same-site: lax
+        path: /
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - openid
+              - profile
+              - email
+
   cloud:
     gateway:
       discovery:
         locator:
           enabled: true
           lower-case-service-id: true
-      # Cấu hình điều hướng (Routing)
       routes:
-        # 1. Điều hướng cho Product Service
         - id: product-service
           uri: lb://product-service
           predicates:
@@ -20,7 +37,6 @@ spring:
           filters:
             - StripPrefix=1
 
-        # 2. Điều hướng cho Inventory Service
         - id: inventory-service
           uri: lb://inventory-service
           predicates:
@@ -28,7 +44,6 @@ spring:
           filters:
             - StripPrefix=1
 
-        # 3. Điều hướng cho Order Service
         - id: order-service
           uri: lb://order-service
           predicates:
@@ -36,10 +51,20 @@ spring:
           filters:
             - StripPrefix=1
 
+        - id: review-service
+          uri: lb://review-service
+          predicates:
+            - Path=/review-service/**
+          filters:
+            - StripPrefix=1
+
 eureka:
   instance:
-    # Đăng ký bằng IP để tránh lỗi UnknownHost trên Windows
     prefer-ip-address: true
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

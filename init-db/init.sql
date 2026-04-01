@@ -1,55 +1,19 @@
--- ==========================================================
--- 1. KHỞI TẠO CÁC CƠ SỞ DỮ LIỆU RIÊNG BIỆT
--- ==========================================================
-SELECT 'Khởi tạo các database con...' AS msg;
-
--- Lưu ý: Lệnh CREATE DATABASE không được nằm trong khối TRANSACTION
--- Docker sẽ chạy file này với quyền admin (postgres)
-CREATE DATABASE inventory_db;
-CREATE DATABASE order_db;
-
--- ==========================================================
--- 2. THIẾT KẾ CẤU TRÚC CHO INVENTORY_DB
--- ==========================================================
 \c inventory_db;
 
-CREATE TABLE IF NOT EXISTS inventory (
-    id SERIAL PRIMARY KEY,
-    sku_code VARCHAR(100) UNIQUE NOT NULL, -- Mã liên kết với Product
-    stock INTEGER NOT NULL DEFAULT 0,      -- Tồn kho thực tế
-    version BIGINT DEFAULT 0               -- Chống tranh chấp (Optimistic Locking)
-);
+-- Xóa dữ liệu cũ để tránh lỗi Duplicate
+TRUNCATE TABLE inventory;
 
--- Chèn dữ liệu mẫu cho kho hàng
+-- 1. Nạp kho cho các sản phẩm chính
+INSERT INTO inventory (sku_code, stock, version) VALUES 
+('IP-16-PM', 50, 0), ('S24-ULTRA', 40, 0), ('PIXEL-9', 30, 0), ('Z-FOLD-6', 20, 0), ('XIAOMI-14U', 25, 0),
+('MBP-14-M3', 15, 0), ('ZEPHYRUS-G14', 10, 0), ('DELL-XPS-15', 12, 0), ('LEGION-5', 20, 0),
+('SONY-XM5', 100, 0), ('MARSHALL-E2', 80, 0), ('AP-PRO-2', 200, 0),
+('AW-ULTRA-2', 15, 0), ('GARMIN-F7', 10, 0),
+('DYSON-V15', 5, 0), ('ROBOROCK-S8', 8, 0), ('AIR-PRO-4', 50, 0),
+('PS5-SLIM', 30, 0), ('SWITCH-OLED', 45, 0),
+('LG-C3-55', 7, 0), ('PAD-PRO-M4', 22, 0);
+
+-- 2. Nạp kho cho 40 sản phẩm sinh tự động (Mã GEN-PROD-...)
 INSERT INTO inventory (sku_code, stock, version)
-VALUES ('IPHONE-15-TITAN-001', 100, 0)
-ON CONFLICT (sku_code) DO NOTHING;
-
-INSERT INTO inventory (sku_code, stock, version)
-VALUES ('MACBOOK-M3-001', 50, 0)
-ON CONFLICT (sku_code) DO NOTHING;
-
--- ==========================================================
--- 3. THIẾT KẾ CẤU TRÚC CHO ORDER_DB
--- ==========================================================
-\c order_db;
-
-CREATE TABLE IF NOT EXISTS orders (
-    id SERIAL PRIMARY KEY,
-    order_number VARCHAR(255) UNIQUE NOT NULL, -- Mã đơn hàng (UUID)
-    sku_code VARCHAR(100) NOT NULL,            -- Mã sản phẩm
-    price DECIMAL(19, 2) NOT NULL,             -- Giá lúc mua
-    quantity INTEGER NOT NULL,                 -- Số lượng
-    user_id VARCHAR(255) NOT NULL,             -- Mã khách hàng
-    status VARCHAR(50) NOT NULL,               -- PENDING, SUCCESS, FAILED
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS users (
-    id SERIAL PRIMARY KEY,
-    username VARCHAR(50) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL
-);
-
-SELECT 'Hoàn tất khởi tạo Database tổng thể!' AS msg;
+SELECT 'GEN-PROD-' || i, 100, 0
+FROM generate_series(1, 40) AS i;

@@ -2,6 +2,7 @@ package com.swirfcase.productservice.controller;
 
 import com.swirfcase.productservice.dto.ProductRequest;
 import com.swirfcase.productservice.dto.ProductResponse;
+import com.swirfcase.productservice.model.Category;
 import com.swirfcase.productservice.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,27 +19,28 @@ public class ProductController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public String createProduct(@RequestBody ProductRequest productRequest) {
+    public void createProduct(@RequestBody ProductRequest productRequest) {
         productService.createProduct(productRequest);
-        return "Sản phẩm Flash Sale đã được tạo thành công!";
     }
 
     @GetMapping
-    @ResponseStatus(HttpStatus.OK)
     public List<ProductResponse> getAllProducts() {
         return productService.getAllProducts();
     }
 
     @GetMapping("/{id}")
-    @ResponseStatus(HttpStatus.OK)
-    public ProductResponse getProductById(@PathVariable("id") String id) {
+    public ProductResponse getProductById(@PathVariable String id) {
         return productService.getProductById(id);
     }
 
-    // --- MỚI THÊM: API lấy danh sách sản phẩm HOT (ACTIVE) ---
     @GetMapping("/active")
-    @ResponseStatus(HttpStatus.OK)
     public List<ProductResponse> getActiveProducts() {
         return productService.getProductsByStatus("ACTIVE");
+    }
+
+    // ENDPOINT ĐÃ SỬA CHUẨN
+    @GetMapping("/categories")
+    public List<Category> getCategories() {
+        return productService.getAllCategories();
     }
 }
